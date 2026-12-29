@@ -1,0 +1,38 @@
+variant: fcos
+version: 1.5.0
+passwd:
+  users:
+    - name: rylo
+      groups:
+        - wheel
+      ssh_authorized_keys:
+        - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICzOSckaHUzLW0dJTogneAE9ifQL17X7Ez1X3GAoc833 HomeKey
+storage:
+  directories:
+    - path: /docker
+      mode: 0755
+  files:
+    - path: /etc/hostname
+      mode: 0644
+      contents:
+        inline: extserver
+systemd:
+  units:
+    - name: podman.socket
+      enabled: true
+    - name: podman-restart.service
+      enabled: true
+    - name: enable-linger-rylo.service
+      enabled: true
+      contents: |
+        [Unit]
+        Description=Keep rylo's user services running after logout and reboot
+        Wants=network-online.target
+        After=network-online.target
+
+        [Service]
+        Type=oneshot
+        ExecStart=/usr/bin/loginctl enable-linger rylo
+
+        [Install]
+        WantedBy=multi-user.target
