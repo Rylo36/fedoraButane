@@ -4,6 +4,7 @@ passwd:
   users:
     - name: rylo
       groups:
+        - sudo
         - wheel
       ssh_authorized_keys:
         - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICzOSckaHUzLW0dJTogneAE9ifQL17X7Ez1X3GAoc833 HomeKey
@@ -37,6 +38,24 @@ systemd:
         [Service]
         Type=oneshot
         ExecStart=/usr/bin/loginctl enable-linger rylo
+
+        [Install]
+        WantedBy=multi-user.target
+    - name: rpm-ostree-install-packages.service
+      enabled: true
+      contents: |
+        [Unit]
+        Description=Layer fish, docker-compose, and rsync with rpm-ostree
+        Wants=network-online.target
+        After=network-online.target
+        Before=zincati.service
+        ConditionPathExists=!/var/lib/%N.stamp
+
+        [Service]
+        Type=oneshot
+        RemainAfterExit=yes
+        ExecStart=/usr/bin/rpm-ostree install --apply-live --allow-inactive fish docker-compose rsync
+        ExecStart=/bin/touch /var/lib/%N.stamp
 
         [Install]
         WantedBy=multi-user.target
