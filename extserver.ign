@@ -9,8 +9,12 @@ passwd:
         - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICzOSckaHUzLW0dJTogneAE9ifQL17X7Ez1X3GAoc833 HomeKey
 storage:
   directories:
-    - path: /docker
+    - path: /var/docker
       mode: 0755
+      user:
+        name: rylo
+      group:
+        name: rylo
   files:
     - path: /etc/hostname
       mode: 0644
